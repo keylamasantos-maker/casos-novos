@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casos Novos — Peixoto & Cury</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#fff;--bg2:#f7f7f6;--bg3:#f0efec;
+  --text:#1a1a19;--text2:#6b6b68;--text3:#9e9e9a;
+  --border:rgba(0,0,0,0.1);--border2:rgba(0,0,0,0.06);
+  --accent:#1a3a6b;--accent-l:#e8eef7;
+  --green:#1a6b3a;--green-bg:#e8f7ee;--green-b:rgba(26,107,58,0.2);
+  --amber:#7a4f00;--amber-bg:#fff8e6;--amber-b:rgba(122,79,0,0.2);
+  --danger:#6b1a1a;--danger-bg:#f7e8e8;
+  --r:10px;--rsm:6px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg2);color:var(--text);font-size:14px;line-height:1.6;min-height:100vh}
+.header{background:var(--bg);border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
+.logo-mark{width:28px;height:28px;background:var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;flex-shrink:0}
+.wrap{max-width:980px;margin:0 auto;padding:2rem 1.5rem}
+.tab-row{display:flex;gap:2px;background:var(--bg3);border-radius:var(--r);padding:4px;margin-bottom:1.5rem;width:fit-content}
+.tab{background:transparent;border:none;padding:6px 16px;font-size:13px;font-family:inherit;color:var(--text2);cursor:pointer;border-radius:7px;font-weight:500;transition:all .15s}
+.tab.active{background:var(--bg);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.upload-box{border:2px dashed var(--border);border-radius:var(--r);padding:2.5rem 1.5rem;text-align:center;cursor:pointer;transition:all .15s;background:var(--bg);margin-bottom:1.5rem}
+.upload-box:hover,.upload-box.drag{border-color:var(--accent);background:var(--accent-l)}
+.upload-box.done{border-color:var(--green);border-style:solid;background:var(--green-bg)}
+.upload-icon{width:40px;height:40px;background:var(--bg3);border-radius:9px;display:flex;align-items:center;justify-content:center;margin:0 auto .75rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:1.5rem}
+.stat{background:var(--bg);border:1px solid var(--border2);border-radius:var(--r);padding:.875rem 1rem}
+.stat-v{font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.stat-l{font-size:11px;color:var(--text3);margin-top:3px;text-transform:uppercase;letter-spacing:.04em}
+.slabel{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.625rem;margin-top:1.25rem}
+.slabel:first-child{margin-top:0}
+.tbl-wrap{background:var(--bg);border:1px solid var(--border2);border-radius:var(--r);overflow:hidden;margin-bottom:.5rem}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{text-align:left;padding:9px 12px;font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--border2);background:var(--bg2);white-space:nowrap}
+tbody td{padding:9px 12px;border-bottom:1px solid var(--border2);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--bg2)}
+.mono{font-family:'SF Mono','Fira Code',monospace;font-size:11px}
+.badge{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.b-syn{background:var(--accent-l);color:var(--accent)}
+.b-mah{background:var(--amber-bg);color:var(--amber)}
+.b-out{background:var(--bg3);color:var(--text3)}
+.ecard{background:var(--bg);border:1px solid var(--border2);border-radius:var(--r);overflow:hidden;margin-bottom:1.25rem}
+.ehead{padding:1rem 1.25rem;background:var(--bg2);border-bottom:1px solid var(--border2)}
+.ecbadge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-l);padding:3px 10px;border-radius:5px;margin-bottom:10px}
+.emeta{font-size:12px;color:var(--text2);margin-bottom:3px;line-height:1.5}
+.emeta strong{color:var(--text);font-weight:500}
+.ebody{padding:1.25rem;font-size:13px;line-height:1.8;white-space:pre-wrap;font-family:inherit;color:var(--text)}
+.efoot{display:flex;gap:8px;padding:.875rem 1.25rem;border-top:1px solid var(--border2);background:var(--bg2);flex-wrap:wrap}
+.pcard{background:var(--bg);border:1px solid var(--border2);border-radius:var(--r);overflow:hidden;margin-bottom:1.25rem}
+.phead{padding:1rem 1.25rem;background:var(--amber-bg);border-bottom:1px solid var(--amber-b);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.ccard{background:var(--bg);border:1px solid var(--border2);border-radius:var(--r);overflow:hidden}
+.chead{padding:.875rem 1.25rem;background:var(--bg2);border-bottom:1px solid var(--border2);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:7px 14px;border-radius:var(--rsm);font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:all .12s}
+.btn:hover{background:var(--bg3)}
+.btn:active{transform:scale(.98)}
+.btn.navy{background:#1F3864;color:#fff;border-color:#1F3864}
+.btn.navy:hover{background:#162a4f}
+.btn.green{background:var(--green);color:#fff;border-color:var(--green)}
+.btn.green:hover{background:#155f32}
+.btn.amber{background:var(--amber);color:#fff;border-color:var(--amber)}
+.btn.amber:hover{background:#6a4400}
+.btn.ok{color:var(--green);background:var(--green-bg);border-color:var(--green-b)}
+.btn.danger{background:var(--danger-bg);color:var(--danger);border-color:rgba(107,26,26,.2)}
+.sel{font-family:inherit;font-size:12px;border:1px solid var(--border);border-radius:5px;padding:3px 8px;background:var(--bg);color:var(--text);cursor:pointer}
+.cg{background:var(--bg);border:1px solid var(--border2);border-radius:var(--r);overflow:hidden;margin-bottom:1rem}
+.cr{display:flex;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border2);gap:12px}
+.cr:last-child{border-bottom:none}
+.cl{font-size:12px;color:var(--text2);width:140px;flex-shrink:0;font-weight:500}
+.ci{flex:1;background:transparent;border:none;outline:none;font-family:inherit;font-size:13px;color:var(--text)}
+.dr{display:flex;align-items:center;padding:9px 14px;border-bottom:1px solid var(--border2);gap:10px}
+.dr:last-child{border-bottom:none}
+.dn{width:160px;flex-shrink:0;background:transparent;border:none;outline:none;font-family:inherit;font-size:13px;color:var(--text)}
+.de{flex:1;background:transparent;border:none;outline:none;font-family:inherit;font-size:13px;color:var(--text2)}
+.dx{background:transparent;border:none;cursor:pointer;color:var(--text3);font-size:18px;padding:2px 6px;border-radius:4px}
+.dx:hover{background:var(--danger-bg);color:var(--danger)}
+.err{background:var(--danger-bg);color:var(--danger);border:1px solid rgba(107,26,26,.15);border-radius:var(--r);padding:.875rem 1rem;font-size:13px;margin-bottom:1rem;display:none}
+.empty{text-align:center;padding:3rem;color:var(--text3);background:var(--bg);border:1px solid var(--border2);border-radius:var(--r);display:none}
+.pill{font-size:11px;color:var(--text2);background:var(--bg3);border-radius:5px;padding:3px 9px;display:inline-block}
+.fin-input{font-family:inherit;font-size:12px;border:1px solid var(--border);border-radius:5px;padding:3px 7px;background:var(--bg);color:var(--text);outline:none}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="logo">
+    <div class="logo-mark">P&C</div>
+    <div>Casos Novos <span style="font-size:12px;color:var(--text3);font-weight:400">— Syngenta &amp; Mahle</span></div>
+  </div>
+  <div style="font-size:12px;color:var(--text3)" id="hdate"></div>
+</header>
+
+<div class="wrap">
+  <div class="tab-row">
+    <button class="tab active" onclick="showTab('digesto',this)">Processar digesto</button>
+    <button class="tab" onclick="showTab('previas',this)">Mahle → Prévias 2026</button>
+    <button class="tab" onclick="showTab('controle',this)">Controle interno</button>
+    <button class="tab" onclick="showTab('config',this)">Configurações</button>
+  </div>
+
+  <!-- TAB DIGESTO -->
+  <div id="tab-digesto">
+    <div class="upload-box" id="dz" onclick="document.getElementById('fdig').click()">
+      <input type="file" id="fdig" accept=".xlsx,.xls" style="display:none" onchange="handleDig(event)">
+      <div class="upload-icon">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </div>
+      <div style="font-size:13px;font-weight:600;margin-bottom:3px">Arraste o Excel do Jusbrasil</div>
+      <div style="font-size:11px;color:var(--text3)" id="dz-sub">ou clique para selecionar · .xlsx</div>
+    </div>
+    <div class="err" id="err"></div>
+    <div id="results" style="display:none">
+      <div class="stats" id="stats"></div>
+      <div class="slabel">Casos encontrados no digesto</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th style="width:14%">Reclamante</th>
+            <th style="width:18%">Empresa</th>
+            <th style="width:7%">TRT</th>
+            <th style="width:8%">Valor</th>
+            <th style="width:7%">Cliente</th>
+            <th style="width:10%">Função ✏️</th>
+            <th style="width:14%">VT e Comarca ✏️</th>
+            <th style="width:14%">Processo</th>
+            <th style="width:8%">Situação</th>
+          </tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <p class="pill" style="margin-bottom:1.25rem">Casos acinzentados já estão no controle interno · somente os novos serão adicionados</p>
+      <div id="sec-email"></div>
+      <div id="sec-plan"></div>
+    </div>
+    <div class="empty" id="empty">
+      <div style="font-size:14px;font-weight:500;margin-bottom:4px">Nenhum caso Syngenta ou Mahle encontrado</div>
+      <div style="font-size:12px">Verifique se o arquivo contém a aba "Trabalhista"</div>
+    </div>
+  </div>
+
+  <!-- TAB PRÉVIAS 2026 -->
+  <div id="tab-previas" style="display:none">
+    <div style="background:var(--amber-bg);border:1px solid var(--amber-b);border-radius:var(--r);padding:1rem 1.25rem;margin-bottom:1.5rem;font-size:13px;color:var(--amber)">
+      <strong>Como usar:</strong> 1) Processe o digesto na aba anterior · 2) Carregue o Excel <em>Controle_de_Cálculos_Iniciais_Mahle</em> aqui · 3) Preencha os campos de cada caso Mahle · 4) Baixe o Excel atualizado com as novas linhas adicionadas na aba Prévias 2026.
+    </div>
+
+    <div class="upload-box" id="dz-previas" onclick="document.getElementById('f-previas').click()">
+      <input type="file" id="f-previas" accept=".xlsx,.xls" style="display:none" onchange="handlePrevias(event)">
+      <div class="upload-icon">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+      </div>
+      <div style="font-size:13px;font-weight:600;margin-bottom:3px">Carregar Controle_de_Cálculos_Iniciais_Mahle.xlsx</div>
+      <div style="font-size:11px;color:var(--text3)" id="dz-previas-sub">ou clique para selecionar</div>
+    </div>
+
+    <div id="previas-form" style="display:none">
+      <div class="stats" id="previas-stats"></div>
+      <div class="slabel">Casos Mahle novos — preencha os campos obrigatórios</div>
+      <div id="previas-casos"></div>
+      <div style="margin-top:1.5rem;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn amber" id="btn-baixar-previas" onclick="baixarPrevias()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Baixar Excel atualizado
+        </button>
+      </div>
+    </div>
+    <div id="previas-empty" style="display:none" class="empty">
+      <div style="font-size:14px;font-weight:500;margin-bottom:4px">Nenhum caso Mahle novo para adicionar</div>
+      <div style="font-size:12px">Processe um digesto primeiro na aba "Processar digesto"</div>
+    </div>
+  </div>
+
+  <!-- TAB CONTROLE -->
+  <div id="tab-controle" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:1rem">
+      <div>
+        <div style="font-weight:600;font-size:15px" id="ctrl-count">—</div>
+        <div style="font-size:12px;color:var(--text3)">casos no controle interno</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn amber" onclick="document.getElementById('fimp').click()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Importar histórico (.xlsx)
+        </button>
+        <input type="file" id="fimp" accept=".xlsx,.xls" style="display:none" onchange="importarHistorico(event)">
+        <button class="btn green" onclick="exportarControle()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Exportar planilha
+        </button>
+        <button class="btn danger" onclick="confirmarLimpar()">Limpar tudo</button>
+      </div>
+    </div>
+    <div id="imp-msg" style="display:none;margin-bottom:1rem"></div>
+    <div class="ccard">
+      <div class="chead" style="flex-wrap:wrap;gap:8px">
+        <span style="font-size:12px;font-weight:600;color:var(--text2)">TODOS OS CASOS</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <input id="busca" placeholder="Buscar nome, processo..." style="border:1px solid var(--border);border-radius:5px;padding:4px 10px;font-size:12px;font-family:inherit;background:var(--bg);color:var(--text);outline:none;width:190px" oninput="renderControle()">
+          <input type="date" id="filtro-de" style="border:1px solid var(--border);border-radius:5px;padding:4px 8px;font-size:12px;font-family:inherit;background:var(--bg);color:var(--text);outline:none" onchange="renderControle()">
+          <span style="font-size:12px;color:var(--text3)">até</span>
+          <input type="date" id="filtro-ate" style="border:1px solid var(--border);border-radius:5px;padding:4px 8px;font-size:12px;font-family:inherit;background:var(--bg);color:var(--text);outline:none" onchange="renderControle()">
+          <select id="filtro-status" style="border:1px solid var(--border);border-radius:5px;padding:4px 8px;font-size:12px;font-family:inherit;background:var(--bg);color:var(--text);outline:none" onchange="renderControle()">
+            <option value="">Todos os status</option>
+            <option value="Pendente de Cadastro">Pendente de Cadastro</option>
+            <option value="Cadastrado">Cadastrado</option>
+            <option value="Outro Patrono">Outro Patrono</option>
+          </select>
+          <button class="btn" onclick="limparFiltros()" style="padding:4px 10px;font-size:12px">✕ Limpar</button>
+        </div>
+      </div>
+      <div id="ctrl-tbl" style="overflow-x:auto"></div>
+    </div>
+  </div>
+
+  <!-- TAB CONFIG -->
+  <div id="tab-config" style="display:none">
+    <div class="slabel">Remetente</div>
+    <div class="cg">
+      <div class="cr"><span class="cl">Nome completo</span><input class="ci" id="cfg-name"></div>
+      <div class="cr"><span class="cl">E-mail</span><input class="ci" id="cfg-email"></div>
+      <div class="cr"><span class="cl">Telefone / Ramal</span><input class="ci" id="cfg-phone"></div>
+    </div>
+    <div class="slabel" style="margin-top:1.5rem">Destinatários — Syngenta</div>
+    <p style="font-size:12px;color:var(--text3);margin-bottom:.75rem">Primeiro → <strong>Para</strong> · demais → <strong>CC</strong></p>
+    <div class="cg" id="dlist"></div>
+    <button class="btn" onclick="addDest()" style="margin-bottom:1.5rem">+ Adicionar destinatário</button>
+    <div><button class="btn navy" id="sbtn" onclick="saveCfg()">Salvar configurações</button></div>
+  </div>
+</div>
+
+<script>
+// ─── CONSTANTES ───────────────────────────────────────────────────────────────
+const STORE_KEY = 'pc_ctrl_v2';
+const CFG_KEY   = 'pc_cfg_v6';
+
+const STATUS = {
+  PENDENTE:  'Pendente de Cadastro',
+  CADASTRADO:'Cadastrado',
+  OUTRO:     'Outro Patrono'
+};
+
+const DEFAULT_CFG = {
+  name:'Leonardo Pereira de Jesus',
+  email:'leonardo.jesus@peixotoecury.com.br',
+  phone:'55 (11) 3218-8455 Ramal: 8231',
+  dests:[
+    {name:'Marco Mceys',     email:'marco.mceys@syngenta.com'},
+    {name:'Larissa Santana', email:'Larissa_Cardoso.Santana@syngenta.com'},
+    {name:'Vinicius Aguiar', email:'vinicius.aguiar@syngenta.com'},
+    {name:'Grupo Syngenta',  email:'gruposyngenta@peixotoecury.com.br'},
+    {name:'Larissa Lekich',  email:'larissa.lekich@peixotoecury.com.br'},
+    {name:'Giulia Milani',   email:'giulia.milani@peixotoecury.com.br'}
+  ]
+};
+
+// ─── STORAGE ──────────────────────────────────────────────────────────────────
+function loadControle(){ try{ return JSON.parse(localStorage.getItem(STORE_KEY))||[]; }catch(e){ return []; } }
+function saveControle(a){ try{ localStorage.setItem(STORE_KEY,JSON.stringify(a)); }catch(e){ alert('Armazenamento cheio — exporte e limpe dados antigos.'); } }
+function loadCfg(){ try{ return JSON.parse(localStorage.getItem(CFG_KEY))||JSON.parse(JSON.stringify(DEFAULT_CFG)); }catch(e){ return JSON.parse(JSON.stringify(DEFAULT_CFG)); } }
+
+// ─── ESTADO ───────────────────────────────────────────────────────────────────
+let controle    = loadControle();
+let cfg         = loadCfg();
+let digestoRows = null;
+let pendingRows = [];
+let emailStore  = {};
+
+// ─── UTILITÁRIOS ──────────────────────────────────────────────────────────────
+function todayBR(){
+  const d=new Date();
+  return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+}
+
+// Converte QUALQUER forma de data para DD/MM/YYYY
+function toDateBR(val){
+  if(!val && val!==0) return '';
+  // Já é DD/MM/YYYY
+  if(typeof val==='string' && /^\d{2}\/\d{2}\/\d{4}$/.test(val.trim())) return val.trim();
+  // Objeto Date (cellDates:true)
+  if(val instanceof Date && !isNaN(val)){
+    return String(val.getDate()).padStart(2,'0')+'/'+String(val.getMonth()+1).padStart(2,'0')+'/'+val.getFullYear();
+  }
+  // Serial Excel (número inteiro > 1000)
+  const n=Number(val);
+  if(!isNaN(n) && n>1000 && Number.isInteger(n)){
+    const d=new Date(Math.round((n-25569)*86400*1000));
+    return String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0')+'/'+d.getUTCFullYear();
+  }
+  // String YYYY-MM-DD
+  if(typeof val==='string' && /^\d{4}-\d{2}-\d{2}/.test(val)){
+    const p=val.substring(0,10).split('-');
+    return p[2]+'/'+p[1]+'/'+p[0];
+  }
+  return String(val).substring(0,10);
+}
+
+// Normaliza status para os 3 valores fixos
+function normStatus(s){
+  const v=(s||'').trim().toLowerCase();
+  if(v.startsWith('cadastrado')) return STATUS.CADASTRADO;
+  if(v.startsWith('outro') || v.startsWith('outro patrono')) return STATUS.OUTRO;
+  if(v.startsWith('pendente')) return STATUS.PENDENTE;
+  if(!v) return STATUS.PENDENTE;
+  return STATUS.PENDENTE; // default
+}
+
+// Parseia DD/MM/YYYY → Date (meio-dia para evitar fuso)
+function parseDateBR(s){
+  if(!s) return null;
+  const p=(s||'').trim().split('/');
+  if(p.length===3) return new Date(+p[2],+p[1]-1,+p[0],12,0,0);
+  return null;
+}
+
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function norm(s){ return (s||'').toString().trim().replace(/\s+/g,' '); }
+function fmtValor(v){ const n=parseFloat(v); if(!v||isNaN(n)) return '—'; return 'R$\u00a0'+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function isSyn(r){ return ['Parte Monitorada','Parte monitorada','Reclamada','Todas partes'].some(k=>/syngenta/i.test(r[k]||'')); }
+function isMah(r){ return ['Parte Monitorada','Parte monitorada','Reclamada','Todas partes'].some(k=>/mahle/i.test(r[k]||'')); }
+function processosExistentes(){ return new Set(controle.map(c=>norm(c.processo))); }
+function getTo(){ return cfg.dests[0]?cfg.dests[0].name+' <'+cfg.dests[0].email+'>':''; }
+function getCC(){ return cfg.dests.slice(1).filter(d=>d.email).map(d=>d.name+' <'+d.email+'>').join('; '); }
+function showErr(msg){ const b=document.getElementById('err'); b.textContent=msg; b.style.display=msg?'block':'none'; }
+
+function statusStyle(st){
+  if(st===STATUS.CADASTRADO)  return 'background:#e8f7ee;color:#1a6b3a;border:none;border-radius:5px;padding:3px 8px;font-weight:500';
+  if(st===STATUS.PENDENTE)    return 'background:#fff8e6;color:#7a4f00;border:none;border-radius:5px;padding:3px 8px;font-weight:500';
+  if(st===STATUS.OUTRO)       return 'background:#f0efec;color:#6b6b68;border:none;border-radius:5px;padding:3px 8px;font-weight:500';
+  return '';
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+document.getElementById('hdate').textContent =
+  new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+// Migração: converte seriais antigos já no localStorage
+(function migrar(){
+  let changed=false;
+  controle.forEach(c=>{
+    // converte serial numérico
+    if(c.entrada && /^\d{4,6}$/.test(String(c.entrada).trim())){
+      c.entrada=toDateBR(Number(c.entrada));
+      changed=true;
+    }
+    // normaliza status
+    const ns=normStatus(c.status);
+    if(ns!==c.status){ c.status=ns; changed=true; }
+  });
+  if(changed) saveControle(controle);
+})();
+
+// ─── TABS ─────────────────────────────────────────────────────────────────────
+function showTab(name,btn){
+  document.querySelectorAll('[id^="tab-"]').forEach(el=>el.style.display='none');
+  document.querySelectorAll('.tab').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+name).style.display='block';
+  btn.classList.add('active');
+  if(name==='controle'){ updateCtrlCount(); renderControle(); }
+  if(name==='config') renderCfgUI();
+  if(name==='previas' && digestoRows && digestoRows.length) renderPreviasForm();
+}
+
+// ─── UPLOAD DIGESTO ───────────────────────────────────────────────────────────
+const dz=document.getElementById('dz');
+dz.addEventListener('dragover', e=>{e.preventDefault();dz.classList.add('drag');});
+dz.addEventListener('dragleave',()=>dz.classList.remove('drag'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drag');if(e.dataTransfer.files[0]) processaDig(e.dataTransfer.files[0]);});
+function handleDig(e){ if(e.target.files[0]) processaDig(e.target.files[0]); }
+
+function processaDig(file){
+  showErr('');
+  document.getElementById('results').style.display='none';
+  document.getElementById('empty').style.display='none';
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const wb=XLSX.read(ev.target.result,{type:'array'});
+      const sn=wb.SheetNames.find(n=>/trabalhista/i.test(n));
+      if(!sn) throw new Error('Aba "Trabalhista" não encontrada no arquivo.');
+      digestoRows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{defval:''});
+      if(!digestoRows.length) throw new Error('Nenhuma linha encontrada na aba Trabalhista.');
+      dz.classList.add('done');
+      document.getElementById('dz-sub').textContent='✓ '+file.name;
+      renderDigesto();
+      // Atualiza aba Prévias automaticamente se a planilha já estiver carregada
+      if(previasWb) renderPreviasForm();
+    }catch(err){ showErr(err.message); }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ─── RENDER DIGESTO ───────────────────────────────────────────────────────────
+function safeId(proc){ return proc.replace(/[^a-zA-Z0-9]/g,'_'); }
+
+function renderDigesto(){
+  emailStore={}; pendingRows=[];
+  const synRows=digestoRows.filter(isSyn);
+  const mahRows=digestoRows.filter(r=>!isSyn(r)&&isMah(r));
+  const allRows=[...synRows,...mahRows];
+
+  if(!allRows.length){
+    document.getElementById('results').style.display='none';
+    document.getElementById('empty').style.display='block';
+    return;
+  }
+
+  const existentes=processosExistentes();
+  const novos=allRows.filter(r=>!existentes.has(norm(r['Processo']||'')));
+  pendingRows=[...novos];
+
+  // Stats
+  document.getElementById('stats').innerHTML=
+    '<div class="stat"><div class="stat-v">'+digestoRows.length+'</div><div class="stat-l">Total trabalhistas</div></div>'+
+    '<div class="stat"><div class="stat-v">'+synRows.length+'</div><div class="stat-l">Syngenta</div></div>'+
+    '<div class="stat"><div class="stat-v">'+mahRows.length+'</div><div class="stat-l">Mahle</div></div>'+
+    '<div class="stat"><div class="stat-v">'+novos.length+'</div><div class="stat-l">Novos casos</div></div>';
+
+  // Tabela
+  document.getElementById('tbody').innerHTML=allRows.map(r=>{
+    const proc=norm(r['Processo']||'');
+    const sid=safeId(proc);
+    const existe=existentes.has(proc);
+    const syn=isSyn(r);
+    const badge=syn?'<span class="badge b-syn">Syngenta</span>':'<span class="badge b-mah">Mahle</span>';
+    const sit=existe
+      ?'<span style="font-size:11px;color:var(--text3)">já no controle</span>'
+      :'<select class="sel" id="sel-'+sid+'" onchange="updatePending(\''+sid+'\',this.value)">'+
+        '<option value="'+STATUS.PENDENTE+'">'+STATUS.PENDENTE+'</option>'+
+        '<option value="'+STATUS.CADASTRADO+'">'+STATUS.CADASTRADO+'</option>'+
+        '<option value="'+STATUS.OUTRO+'">'+STATUS.OUTRO+'</option>'+
+       '</select>';
+    const funcaoInput=existe?'—':'<input type="text" id="fn-'+sid+'" class="fin-input" placeholder="ex: Motorista" style="width:110px">';
+    const vtInput=existe?'—':'<input type="text" id="vt-'+sid+'" class="fin-input" placeholder="ex: 1ª Vara SP" style="width:150px">';
+    return '<tr style="'+(existe?'opacity:.4':'')+'">'+
+      '<td>'+esc(r['Nome autor']||'—')+'</td>'+
+      '<td style="font-size:12px">'+esc(r['Reclamada']||'—')+'</td>'+
+      '<td style="font-size:12px">'+esc(r['Tribunal']||'—')+'</td>'+
+      '<td style="font-size:12px;white-space:nowrap">'+fmtValor(r['Valor'])+'</td>'+
+      '<td>'+badge+'</td>'+
+      '<td>'+funcaoInput+'</td>'+
+      '<td>'+vtInput+'</td>'+
+      '<td class="mono">'+esc(proc||'—')+'</td>'+
+      '<td>'+sit+'</td>'+
+    '</tr>';
+  }).join('');
+
+  // Email Syngenta
+  const esec=document.getElementById('sec-email');
+  esec.innerHTML='';
+  if(synRows.length){
+    const subj='Casos novos - '+todayBR();
+    const plain=buildPlain(synRows);
+    emailStore['syn']={rows:synRows,subj,plain};
+    esec.innerHTML=
+      '<div class="slabel">E-mail Syngenta</div>'+
+      '<div class="ecard">'+
+        '<div class="ehead">'+
+          '<div class="ecbadge">Syngenta · '+synRows.length+' caso(s) · somente Syngenta recebe e-mail</div>'+
+          '<div class="emeta"><strong>Para:</strong> '+esc(getTo())+'</div>'+
+          (getCC()?'<div class="emeta"><strong>CC:</strong> '+esc(getCC())+'</div>':'')+
+          '<div class="emeta"><strong>Assunto:</strong> '+subj+'</div>'+
+        '</div>'+
+        '<div class="ebody" id="ebody-syn">'+esc(plain)+'</div>'+
+        '<div class="efoot">'+
+          '<button class="btn navy" onclick="downloadEml(\'syn\')">Baixar .eml — abrir no Outlook</button>'+
+          '<button class="btn" id="cbtn-syn" onclick="copyTxt(\'syn\')">Copiar texto</button>'+
+        '</div>'+
+      '</div>';
+  }
+
+  // Seção salvar no controle
+  const psec=document.getElementById('sec-plan');
+  psec.innerHTML='';
+  if(novos.length){
+    const linhas=novos.map(r=>{
+      const proc=norm(r['Processo']||'');
+      const sid=safeId(proc);
+      const syn=isSyn(r);
+      return '<tr>'+
+        '<td style="padding:6px 10px;border-bottom:1px solid var(--border2)">'+esc(r['Nome autor']||'')+'</td>'+
+        '<td style="padding:6px 10px;border-bottom:1px solid var(--border2);font-size:12px">'+esc(r['Reclamada']||'')+'</td>'+
+        '<td style="padding:6px 10px;border-bottom:1px solid var(--border2);font-family:monospace;font-size:11px">'+esc(proc)+'</td>'+
+        '<td style="padding:6px 10px;border-bottom:1px solid var(--border2)">'+(syn?'<span class="badge b-syn">Syngenta</span>':'<span class="badge b-mah">Mahle</span>')+'</td>'+
+        '<td style="padding:6px 10px;border-bottom:1px solid var(--border2)">'+
+          '<select class="sel" id="pst-'+sid+'" onchange="updatePending(\''+sid+'\',this.value)">'+
+            '<option value="'+STATUS.PENDENTE+'">'+STATUS.PENDENTE+'</option>'+
+            '<option value="'+STATUS.CADASTRADO+'">'+STATUS.CADASTRADO+'</option>'+
+            '<option value="'+STATUS.OUTRO+'">'+STATUS.OUTRO+'</option>'+
+          '</select>'+
+        '</td>'+
+      '</tr>';
+    }).join('');
+
+    psec.innerHTML=
+      '<div class="slabel">Controle interno — '+novos.length+' caso(s) para adicionar</div>'+
+      '<div class="pcard">'+
+        '<div class="phead">'+
+          '<span style="font-size:12px;font-weight:600;color:var(--amber)">Syngenta + Mahle · '+novos.length+' novo(s)</span>'+
+          '<span style="font-size:12px;color:var(--text2)">Defina o status e confirme para salvar</span>'+
+        '</div>'+
+        '<div style="padding:1rem 1.25rem;overflow-x:auto">'+
+          '<table style="width:100%;font-size:12px;border-collapse:collapse">'+
+            '<thead><tr>'+
+              '<th style="text-align:left;padding:6px 10px;border-bottom:1px solid var(--border2);color:var(--text3);font-size:10px;text-transform:uppercase">Reclamante</th>'+
+              '<th style="text-align:left;padding:6px 10px;border-bottom:1px solid var(--border2);color:var(--text3);font-size:10px;text-transform:uppercase">Empresa</th>'+
+              '<th style="text-align:left;padding:6px 10px;border-bottom:1px solid var(--border2);color:var(--text3);font-size:10px;text-transform:uppercase">Processo</th>'+
+              '<th style="text-align:left;padding:6px 10px;border-bottom:1px solid var(--border2);color:var(--text3);font-size:10px;text-transform:uppercase">Cliente</th>'+
+              '<th style="text-align:left;padding:6px 10px;border-bottom:1px solid var(--border2);color:var(--text3);font-size:10px;text-transform:uppercase">Status</th>'+
+            '</tr></thead>'+
+            '<tbody>'+linhas+'</tbody>'+
+          '</table>'+
+        '</div>'+
+        '<div class="efoot">'+
+          '<button class="btn green" id="btn-salvar" onclick="salvarNovos()">✓ Salvar no controle interno</button>'+
+          '<button class="btn amber" onclick="irParaPrevias()">'+
+            '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>'+
+            ' Preencher Prévias 2026 (Mahle)'+
+          '</button>'+
+        '</div>'+
+      '</div>';
+  } else if(allRows.length){
+    psec.innerHTML='<div class="pill" style="padding:.75rem 1.25rem;background:var(--green-bg);color:var(--green);border-radius:var(--r)">✓ Todos os casos já estão no controle interno</div>';
+  }
+
+  document.getElementById('results').style.display='block';
+}
+
+function updatePending(sid,val){
+  pendingRows.forEach(r=>{
+    const proc=norm(r['Processo']||'');
+    if(safeId(proc)===sid) r._status=val;
+  });
+}
+
+// ─── SALVAR NOVOS ─────────────────────────────────────────────────────────────
+function salvarNovos(){
+  if(!pendingRows.length) return;
+  const hoje=todayBR();
+  pendingRows.forEach(r=>{
+    const proc=norm(r['Processo']||'');
+    const sid=safeId(proc);
+    const selEl=document.getElementById('pst-'+sid)||document.getElementById('sel-'+sid);
+    const status=normStatus(selEl?selEl.value:STATUS.PENDENTE);
+    controle.push({
+      entrada:    hoje,
+      reclamante: r['Nome autor']||'',
+      empresa:    r['Reclamada'] ||'',
+      processo:   proc,
+      cliente:    isSyn(r)?'Syngenta':'Mahle',
+      status,
+      obs:        ''
+    });
+  });
+  saveControle(controle);
+  pendingRows=[];
+  const btn=document.getElementById('btn-salvar');
+  if(btn){ btn.className='btn ok'; btn.textContent='✓ '+controle.length+' casos no controle'; }
+  renderDigesto();
+}
+
+// ─── IMPORTAR HISTÓRICO ───────────────────────────────────────────────────────
+function importarHistorico(e){
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const wb=XLSX.read(ev.target.result,{type:'array',cellDates:true});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      const rows=XLSX.utils.sheet_to_json(ws,{defval:''});
+      let adicionados=0;
+      const existentes=processosExistentes();
+      rows.forEach(r=>{
+        const proc=norm(r['Numero do Processo']||r['Número do Processo']||r['processo']||'');
+        if(!proc||existentes.has(proc)) return;
+        const emp=(r['Empresa']||r['Reclamada']||'').toLowerCase();
+        const cli=/syngenta/i.test(emp)?'Syngenta':/mahle/i.test(emp)?'Mahle':'Outro';
+        controle.push({
+          entrada:    toDateBR(r['Entrada']),
+          reclamante: r['Reclamante']||r['Nome autor']||'',
+          empresa:    r['Empresa']   ||r['Reclamada'] ||'',
+          processo:   proc,
+          cliente:    cli,
+          status:     normStatus(r['Status']||''),
+          obs:        r['obs:']||r['obs']||''
+        });
+        adicionados++;
+      });
+      saveControle(controle);
+      updateCtrlCount();
+      renderControle();
+      const msg=document.getElementById('imp-msg');
+      msg.style.display='block';
+      msg.className='pill';
+      msg.style.cssText='display:block;margin-bottom:1rem;padding:.75rem 1.25rem;background:var(--green-bg);color:var(--green);border-radius:var(--r);font-size:13px';
+      msg.textContent='✓ Histórico importado — '+adicionados+' casos adicionados ('+( rows.length-adicionados)+' já existiam ou sem processo)';
+    }catch(err){ alert('Erro ao ler o arquivo: '+err.message); }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ─── CONTROLE INTERNO ─────────────────────────────────────────────────────────
+function updateCtrlCount(){ document.getElementById('ctrl-count').textContent=controle.length; }
+
+function limparFiltros(){
+  ['busca','filtro-de','filtro-ate'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  const sf=document.getElementById('filtro-status'); if(sf) sf.value='';
+  renderControle();
+}
+
+function renderControle(){
+  updateCtrlCount();
+  const q  =(document.getElementById('busca')||{}).value||'';
+  const ql =q.toLowerCase();
+  const de =document.getElementById('filtro-de')  ? document.getElementById('filtro-de').value  : '';
+  const ate=document.getElementById('filtro-ate') ? document.getElementById('filtro-ate').value : '';
+  const st =(document.getElementById('filtro-status')||{}).value||'';
+
+  const deD =de  ? new Date(de +'T00:00:00') : null;
+  const ateD=ate ? new Date(ate+'T23:59:59') : null;
+
+  const filtered=controle.filter(c=>{
+    if(ql&&!(
+      (c.reclamante||'').toLowerCase().includes(ql)||
+      (c.empresa||'').toLowerCase().includes(ql)||
+      (c.processo||'').toLowerCase().includes(ql)||
+      (c.cliente||'').toLowerCase().includes(ql)
+    )) return false;
+    if(st && c.status!==st) return false;
+    if(deD||ateD){
+      const cd=parseDateBR(c.entrada);
+      if(deD  && cd && cd<deD)  return false;
+      if(ateD && cd && cd>ateD) return false;
+    }
+    return true;
+  });
+
+  if(!filtered.length){
+    document.getElementById('ctrl-tbl').innerHTML=
+      '<div style="padding:2rem;text-align:center;color:var(--text3);font-size:13px">'+(controle.length?'Nenhum resultado para os filtros aplicados.':'Nenhum caso cadastrado ainda.')+'</div>';
+    return;
+  }
+
+  const th='text-align:left;padding:8px 12px;border-bottom:1px solid var(--border2);color:var(--text3);font-size:10px;text-transform:uppercase;letter-spacing:.04em;background:var(--bg2)';
+  document.getElementById('ctrl-tbl').innerHTML=
+    '<table class="ctable"><thead><tr>'+
+      '<th style="'+th+'">Entrada</th>'+
+      '<th style="'+th+'">Reclamante</th>'+
+      '<th style="'+th+'">Empresa</th>'+
+      '<th style="'+th+'">Processo</th>'+
+      '<th style="'+th+'">Cliente</th>'+
+      '<th style="'+th+'">Status</th>'+
+    '</tr></thead><tbody>'+
+    filtered.map(c=>{
+      const idx=controle.indexOf(c);
+      const ss=statusStyle(c.status);
+      return '<tr>'+
+        '<td style="padding:7px 12px;border-bottom:1px solid var(--border2);white-space:nowrap;font-size:12px">'+esc(c.entrada||'')+'</td>'+
+        '<td style="padding:7px 12px;border-bottom:1px solid var(--border2)">'+esc(c.reclamante||'')+'</td>'+
+        '<td style="padding:7px 12px;border-bottom:1px solid var(--border2);font-size:12px">'+esc(c.empresa||'')+'</td>'+
+        '<td style="padding:7px 12px;border-bottom:1px solid var(--border2);font-family:monospace;font-size:11px">'+esc(c.processo||'')+'</td>'+
+        '<td style="padding:7px 12px;border-bottom:1px solid var(--border2)">'+(c.cliente==='Syngenta'?'<span class="badge b-syn">Syngenta</span>':c.cliente==='Mahle'?'<span class="badge b-mah">Mahle</span>':'<span class="badge b-out">Outro</span>')+'</td>'+
+        '<td style="padding:7px 12px;border-bottom:1px solid var(--border2)">'+
+          '<select style="'+ss+';font-family:inherit;font-size:12px;cursor:pointer" onchange="editStatus('+idx+',this.value)">'+
+            '<option value="'+STATUS.PENDENTE+'" '+(c.status===STATUS.PENDENTE?'selected':'')+'>'+STATUS.PENDENTE+'</option>'+
+            '<option value="'+STATUS.CADASTRADO+'" '+(c.status===STATUS.CADASTRADO?'selected':'')+'>'+STATUS.CADASTRADO+'</option>'+
+            '<option value="'+STATUS.OUTRO+'" '+(c.status===STATUS.OUTRO?'selected':'')+'>'+STATUS.OUTRO+'</option>'+
+          '</select>'+
+        '</td>'+
+      '</tr>';
+    }).join('')+
+    '</tbody></table>';
+}
+
+function editStatus(idx,val){
+  if(controle[idx]){ controle[idx].status=normStatus(val); saveControle(controle); renderControle(); }
+}
+
+function exportarControle(){
+  const data=[
+    ['Entrada','Reclamante','Empresa','Numero do Processo','Cliente','Status','obs:'],
+    ...controle.map(c=>[c.entrada||'',c.reclamante||'',c.empresa||'',c.processo||'',c.cliente||'',c.status||'',c.obs||''])
+  ];
+  const wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.aoa_to_sheet(data);
+  ws['!cols']=[{wch:12},{wch:32},{wch:50},{wch:32},{wch:12},{wch:22},{wch:30}];
+  XLSX.utils.book_append_sheet(wb,ws,'Controle');
+  const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  a.download='Controle_casos_'+todayBR().replace(/\//g,'-')+'.xlsx';
+  a.click();
+}
+
+function confirmarLimpar(){
+  if(confirm('Apagar '+controle.length+' casos do controle interno? Exporte antes se quiser manter cópia.')){
+    controle=[]; saveControle(controle); updateCtrlCount(); renderControle();
+  }
+}
+
+// ─── EMAIL ────────────────────────────────────────────────────────────────────
+function getFn(sid){ const el=document.getElementById('fn-'+sid); return el?el.value.trim():''; }
+function getVT(sid){ const el=document.getElementById('vt-'+sid); return el?el.value.trim():''; }
+
+function buildPlain(rows){
+  const linhas=rows.map(r=>{
+    const sid=safeId(norm(r['Processo']||''));
+    return (r['Nome autor']||'')+'\r\n\r\n'+(r['Reclamada']||'')+'\r\n\r\n'+(getFn(sid)||'—')+'\r\n\r\n'+(getVT(sid)||'—')+'\r\n\r\n'+(r['Processo']||'')+'\r\n';
+  }).join('\r\n');
+  return 'Prezados, bom dia! \r\n\r\n \r\n\r\nSegue relação de casos novos para ciência e confirmação de patrocínio. \r\n\r\n \r\n\r\n'+
+    'Nome autor\r\n\r\nReclamada\r\n\r\nFunção\r\n\r\nVT e Comarca\r\n\r\nProcesso\r\n\r\n'+linhas+
+    '\r\n \r\n\r\nAguardo o retorno!';
+}
+
+function buildHTML(rows){
+  const td='padding:6px 12px;border:1px solid #d0d0d0;font-family:Calibri,sans-serif;font-size:11pt';
+  const trs=rows.map(r=>{
+    const sid=safeId(norm(r['Processo']||''));
+    return '<tr>'+
+      '<td style="'+td+'">'+(r['Nome autor']||'')+'</td>'+
+      '<td style="'+td+'">'+(r['Reclamada']||'')+'</td>'+
+      '<td style="'+td+'">'+(getFn(sid)||'—')+'</td>'+
+      '<td style="'+td+'">'+(getVT(sid)||'—')+'</td>'+
+      '<td style="'+td+'">'+(r['Processo']||'')+'</td>'+
+    '</tr>';
+  }).join('');
+  const th='padding:6px 12px;border:1px solid #d0d0d0;color:#fff;font-family:Calibri,sans-serif;font-size:11pt;text-align:left';
+  return '<html><body style="font-family:Calibri,sans-serif;font-size:11pt;color:#000">'+
+    '<p>Prezados, bom dia!&nbsp;</p><p>&nbsp;</p>'+
+    '<p>Segue relação de casos novos para ciência e confirmação de patrocínio.</p><p>&nbsp;</p>'+
+    '<table style="border-collapse:collapse;border:1px solid #d0d0d0">'+
+      '<thead><tr style="background:#1F3864">'+
+        '<th style="'+th+';min-width:160px">Nome autor</th>'+
+        '<th style="'+th+';min-width:200px">Reclamada</th>'+
+        '<th style="'+th+';min-width:120px">Função</th>'+
+        '<th style="'+th+';min-width:160px">VT e Comarca</th>'+
+        '<th style="'+th+';min-width:170px">Processo</th>'+
+      '</tr></thead>'+
+      '<tbody>'+trs+'</tbody>'+
+    '</table>'+
+    '<p>&nbsp;</p><p>Aguardo o retorno!</p>'+
+    '</body></html>';
+}
+
+function buildEml(rows,subj){
+  function toQP(str){
+    return unescape(encodeURIComponent(str)).split('').map(c=>{
+      const code=c.charCodeAt(0);
+      return(code>127||c==='=')?'='+code.toString(16).toUpperCase().padStart(2,'0'):c;
+    }).join('').replace(/(.{73})/g,'$1=\r\n');
+  }
+  const b='b_'+Date.now();
+  return [
+    'From: '+cfg.name+' <'+cfg.email+'>',
+    'To: '+getTo(),
+    'CC: '+getCC(),
+    'Subject: '+subj,
+    'Date: '+new Date().toUTCString(),
+    'MIME-Version: 1.0',
+    'X-Unsent: 1',
+    'Content-Type: multipart/alternative; boundary="'+b+'"',
+    '',
+    '--'+b,
+    'Content-Type: text/plain; charset=UTF-8',
+    'Content-Transfer-Encoding: quoted-printable',
+    '',toQP(buildPlain(rows)),'',
+    '--'+b,
+    'Content-Type: text/html; charset=UTF-8',
+    'Content-Transfer-Encoding: quoted-printable',
+    '',toQP(buildHTML(rows)),'',
+    '--'+b+'--'
+  ].join('\r\n');
+}
+
+function downloadEml(id){
+  const {rows,subj}=emailStore[id];
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([buildEml(rows,subj)],{type:'message/rfc822'}));
+  a.download='Casos_novos_Syngenta_'+todayBR().replace(/\//g,'-')+'.eml';
+  a.click();
+}
+
+function copyTxt(id){
+  navigator.clipboard.writeText(emailStore[id].plain).then(()=>{
+    const b=document.getElementById('cbtn-'+id);
+    b.classList.add('ok'); b.textContent='✓ Copiado!';
+    setTimeout(()=>{ b.classList.remove('ok'); b.textContent='Copiar texto'; },2000);
+  });
+}
+
+// ─── CONFIG ───────────────────────────────────────────────────────────────────
+function renderCfgUI(){
+  document.getElementById('cfg-name').value =cfg.name;
+  document.getElementById('cfg-email').value=cfg.email;
+  document.getElementById('cfg-phone').value=cfg.phone;
+  document.getElementById('dlist').innerHTML=cfg.dests.map((d,i)=>
+    '<div class="dr">'+
+      '<input class="dn" value="'+esc(d.name)+'" placeholder="Nome" onchange="cfg.dests['+i+'].name=this.value">'+
+      '<input class="de" value="'+esc(d.email)+'" placeholder="E-mail" onchange="cfg.dests['+i+'].email=this.value">'+
+      '<button class="dx" onclick="cfg.dests.splice('+i+',1);renderCfgUI()">×</button>'+
+    '</div>'
+  ).join('');
+}
+function addDest(){ cfg.dests.push({name:'',email:''}); renderCfgUI(); }
+function saveCfg(){
+  cfg.name =document.getElementById('cfg-name').value.trim();
+  cfg.email=document.getElementById('cfg-email').value.trim();
+  cfg.phone=document.getElementById('cfg-phone').value.trim();
+  try{ localStorage.setItem(CFG_KEY,JSON.stringify(cfg)); }catch(e){}
+  const b=document.getElementById('sbtn');
+  b.textContent='✓ Salvo'; b.classList.add('ok');
+  setTimeout(()=>{ b.textContent='Salvar configurações'; b.classList.remove('ok'); },2000);
+}
+function irParaPrevias(){
+  // Vai para a aba Prévias e renderiza o formulário
+  const btn = document.querySelector('.tab:nth-child(2)');
+  document.querySelectorAll('[id^="tab-"]').forEach(el=>el.style.display='none');
+  document.querySelectorAll('.tab').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-previas').style.display='block';
+  // Ativar o botão correto da aba
+  document.querySelectorAll('.tab').forEach(btn=>{
+    if(btn.getAttribute('onclick') && btn.getAttribute('onclick').includes('previas')) btn.classList.add('active');
+  });
+  renderPreviasForm();
+  // Scroll para o topo
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ─── MÓDULO PRÉVIAS 2026 ──────────────────────────────────────────────────────
+
+const ROOT_CAUSES = ['Reintegração','Doença/Acidente','Adicional de Insalu/Peri','Assédio Moral',
+  'Reversão da Justa Causa','Dano Moral','Equiparação','Diferenças Salariais',
+  'Horas Extras','Rescisão Indireta','Obrigação de Fazer'];
+
+const BUS = ['BU1-Compressores','BU1-Itajubá','BU1-Mogi','BU1-SBC',
+  'BU2-Behr','BU2-Filtros','BU3-Limeira','BU5-Mahle Filtroil',
+  'SC1-Service Jundiaí','SC1-Service Mogi'];
+
+const RESPS = ['KBM','PSI','VRO'];
+
+// Fórmulas do template (linha 4) — serão adaptadas para a nova linha
+const FORMULAS_TPL = {
+  13: '=L{R}=K{R}',
+  15: '=N{R}=K{R}',
+  18: '=Q{R}=P{R}',
+  20: '=S{R}=P{R}',
+  21: '=IF(P{R}="-","-",IF(DAY(P{R})<=20,DATE(YEAR(P{R}),MONTH(P{R}),1),DATE(YEAR(P{R}),MONTH(P{R})+1,1)))',
+  26: '=IF(AND(AB{R}<>"Docs. Enviados",AB{R}<>"Docs. Dispensados",Y{R}<TODAY()),"Vencido","Okay")',
+  32: '=IF(U{R}="-",3,_xlfn.LET(_xlpm.meses,(YEAR(U{R})-YEAR(TODAY()))*12+MONTH(U{R})-MONTH(TODAY()),IF(_xlpm.meses<=0,0,IF(_xlpm.meses<=3,1,IF(_xlpm.meses<=6,2,3)))))',
+  35: '=IF(AND(AJ{R}="-",AG{R}<>"-",AH{R}<TODAY()),"Vencido","Okay")',
+  36: '=AH{R}',
+  39: '=IF(AND(AJ{R}<>"-",OR(AL{R}>=500000,J{R}="Doença/Acidente",J{R}="Reintegração")),"Sim","Não")',
+  41: '=IF(AND(AM{R}="Sim",AN{R}="-"),"Inserir","Okay")',
+  42: '=IF(AND(AM{R}="Sim",AQ{R}="-"),"Inserir","Okay")',
+  47: '=IF(H{R}<>"-","Caso encerrado antes da adição.",IF(AND(AD{R}="Sim",AE{R}="Não"),"3º - Não sujeito à cálculo",IF(J{R}="Obrigação de Fazer","Obrigação de fazer",IF(V{R}="Não","Pendente solicitação de documentos",IF(AND(X{R}<>"-",AB{R}="Docs. Pendentes"),"Pendente envio de documentos pelo RH",IF(AND(AB{R}="Docs. Enviados",AC{R}="Não"),"Pendente inserção de documentos no One Drive",IF(AND(AE{R}="Sim",AG{R}="-"),"Pendente solicitação de cálculo",IF(AND(AK{R}="Sim",AR{R}="Não",AM{R}="Não"),"Pendente refazimento de cálculo pelo Elaw",IF(AND(AG{R}<>"-",AJ{R}="-",AK{R}<>"Sim"),"Pendente envio de cálculo pelo Elaw",IF(AND(AM{R}="Sim",AQ{R}="-"),"Pendente validação de cálculo",IF(AND(AR{R}="Não",AJ{R}<>"-"),"Pendente atribuição de % aos cálculos",IF(AND(AR{R}="Sim",AS{R}="-"),"Pendente lançamento de cálculo no LM",IF(AND(C{R}="-",AJ{R}<>"-",AS{R}<>"-"),"Cálculo Ok",IF(AND(AD{R}="Sim",AE{R}="Sim",AS{R}<>"-"),"3º - Sujeito à cálculo",IF(AND(AD{R}="Não",AS{R}<>"-"),"3º - Sujeito à cálculo","-")))))))))))))))',
+  48: '=AU{R}=AT{R}',
+  51: '=AX{R}=AW{R}'
+};
+
+let previasWb   = null; // ArrayBuffer do xlsx
+let previasRows = [];   // casos mahle novos
+
+function handlePrevias(e){ if(e.target.files[0]) loadPrevias(e.target.files[0]); }
+
+// Drag & drop para prévias
+(function(){
+  const dz=document.getElementById('dz-previas');
+  if(!dz) return;
+  dz.addEventListener('dragover', e=>{e.preventDefault();dz.classList.add('drag');});
+  dz.addEventListener('dragleave',()=>dz.classList.remove('drag'));
+  dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drag');if(e.dataTransfer.files[0]) loadPrevias(e.dataTransfer.files[0]);});
+})();
+
+function loadPrevias(file){
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    previasWb=ev.target.result;
+    document.getElementById('dz-previas').classList.add('done');
+    document.getElementById('dz-previas-sub').textContent='✓ '+file.name;
+    if(!digestoRows||!digestoRows.length){
+      document.getElementById('previas-empty').style.display='block';
+      document.getElementById('previas-empty').querySelector('div').textContent='Processe um digesto primeiro na aba "Processar digesto"';
+      return;
+    }
+    renderPreviasForm();
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function renderPreviasForm(){
+  // Casos mahle novos = pendingRows já salvos OU controle recente
+  const mahRows=(digestoRows||[]).filter(r=>!isSyn(r)&&isMah(r));
+  const existentes=processosExistentes();
+
+  // Verificar quais já estão na planilha Prévias
+  let procNaPlanilha=new Set();
+  if(previasWb){
+    const wb2=XLSX.read(previasWb,{type:'array'});
+    const ws2=wb2.Sheets['Prévias 2026'];
+    if(ws2){
+      const rows=XLSX.utils.sheet_to_json(ws2,{defval:'',range:3}); // começa da linha 4
+      rows.forEach(r=>{
+        const p=norm(r['__EMPTY_1']||r['Processo']||r[Object.keys(r)[1]]||'');
+        if(p) procNaPlanilha.add(p);
+      });
+    }
+  }
+
+  // Novos = mahle que não estão na planilha Prévias
+  previasRows=mahRows.filter(r=>{
+    const p=norm(r['Processo']||'');
+    return !procNaPlanilha.has(p);
+  });
+
+  if(!previasRows.length){
+    document.getElementById('previas-form').style.display='none';
+    document.getElementById('previas-empty').style.display='block';
+    return;
+  }
+
+  document.getElementById('previas-empty').style.display='none';
+  document.getElementById('previas-stats').innerHTML=
+    '<div class="stat"><div class="stat-v">'+mahRows.length+'</div><div class="stat-l">Total Mahle no digesto</div></div>'+
+    '<div class="stat"><div class="stat-v">'+previasRows.length+'</div><div class="stat-l">Novos para Prévias 2026</div></div>'+
+    '<div class="stat"><div class="stat-v">'+(mahRows.length-previasRows.length)+'</div><div class="stat-l">Já na planilha</div></div>';
+
+  const sel=(name,opts,id)=>'<select class="sel" id="'+id+'" style="width:100%;font-size:12px">'+opts.map(o=>'<option>'+o+'</option>').join('')+'</select>';
+  const inp=(id,ph,w)=>'<input type="text" id="'+id+'" placeholder="'+ph+'" style="width:'+(w||'100%')+';font-family:inherit;font-size:12px;border:1px solid var(--border);border-radius:5px;padding:4px 8px;background:var(--bg);color:var(--text);outline:none">';
+
+  document.getElementById('previas-casos').innerHTML=previasRows.map((r,i)=>{
+    const proc=norm(r['Processo']||'');
+    const sid=safeId(proc);
+    // Extrair terceiros = Reclamada sem Mahle
+    const recl=(r['Reclamada']||'').split(';').map(s=>s.trim()).filter(s=>!/mahle/i.test(s));
+    const terceiros=recl.length?recl.join('; '):'-';
+    return '<div style="background:var(--bg);border:1px solid var(--border2);border-radius:var(--r);padding:1.25rem;margin-bottom:1rem">'+
+      '<div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem">'+
+        '<span class="badge b-mah">Mahle</span>'+
+        '<strong style="font-size:13px">'+esc(r['Nome autor']||'')+'</strong>'+
+        '<span class="mono" style="font-size:11px;color:var(--text3)">'+esc(proc)+'</span>'+
+      '</div>'+
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">'+
+        '<div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">Código P&C <span style="color:var(--danger)">*</span></div>'+inp('pc-cod-'+sid,'Ex: 102500')+'</div>'+
+        '<div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">Root Cause <span style="color:var(--danger)">*</span></div>'+sel('rc',''+ROOT_CAUSES.map(o=>'<option>'+o+'</option>').join(''),'pc-rc-'+sid).replace('<select class="sel"','<select class="sel" id="pc-rc-'+sid+'"')+'</div>'+
+        '<div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">Unidade de Negócio <span style="color:var(--danger)">*</span></div>'+
+          '<select class="sel" id="pc-bu-'+sid+'" style="width:100%;font-size:12px">'+BUS.map(o=>'<option>'+o+'</option>').join('')+'</select>'+
+        '</div>'+
+        '<div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">Resp. <span style="color:var(--danger)">*</span></div>'+
+          '<select class="sel" id="pc-resp-'+sid+'" style="width:100%;font-size:12px">'+RESPS.map(o=>'<option>'+o+'</option>').join('')+'</select>'+
+        '</div>'+
+        '<div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">Terceiros (auto)</div>'+
+          '<input type="text" id="pc-terc-'+sid+'" value="'+esc(terceiros)+'" style="width:100%;font-family:inherit;font-size:12px;border:1px solid var(--border);border-radius:5px;padding:4px 8px;background:var(--bg2);color:var(--text2);outline:none">'+
+        '</div>'+
+        '<div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">Docs. solicitados ao RH?</div>'+
+          '<select class="sel" id="pc-docs-'+sid+'" style="width:100%;font-size:12px"><option>Sim</option><option>Não</option></select>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+
+  document.getElementById('previas-form').style.display='block';
+}
+
+function baixarPrevias(){
+  if(!previasWb){ alert('Carregue a planilha Prévias 2026 primeiro.'); return; }
+  if(!previasRows.length){ alert('Nenhum caso novo para adicionar.'); return; }
+
+  const wb2=XLSX.read(previasWb,{type:'array',cellDates:true,cellStyles:true});
+  const ws2=wb2.Sheets['Prévias 2026'];
+  if(!ws2){ alert('Aba "Prévias 2026" não encontrada no arquivo.'); return; }
+
+  // Descobrir última linha com dados (coluna B = processo)
+  const range=XLSX.utils.decode_range(ws2['!ref']||'A1');
+  let lastRow=3;
+  for(let r=range.e.r; r>=3; r--){
+    const cell=ws2[XLSX.utils.encode_cell({r,c:1})]; // col B
+    if(cell && cell.v && cell.v!=='-'){ lastRow=r; break; }
+  }
+
+  const hoje=todayBR();
+  // Converter DD/MM/YYYY para número serial Excel
+  function toSerial(ddmmyyyy){
+    if(!ddmmyyyy) return '-';
+    const p=ddmmyyyy.split('/');
+    if(p.length!==3) return '-';
+    const d=new Date(+p[2],+p[1]-1,+p[0]);
+    return Math.round((d.getTime()/86400000)+25569);
+  }
+  const hojeSerial=toSerial(hoje);
+
+  previasRows.forEach((r,i)=>{
+    const newR=lastRow+1+i;  // 0-indexed
+    const proc=norm(r['Processo']||'');
+    const sid=safeId(proc);
+    const codPC   =(document.getElementById('pc-cod-'+sid)||{}).value||'';
+    const rc      =(document.getElementById('pc-rc-'+sid)||{}).value||ROOT_CAUSES[0];
+    const bu      =(document.getElementById('pc-bu-'+sid)||{}).value||BUS[0];
+    const resp    =(document.getElementById('pc-resp-'+sid)||{}).value||RESPS[0];
+    const terc    =(document.getElementById('pc-terc-'+sid)||{}).value||'-';
+    const docs    =(document.getElementById('pc-docs-'+sid)||{}).value||'Sim';
+    const distrib = r['Data distribuição']||r['Data Distribuição']||r['Data distribuicao']||'';
+    const distribSerial=distrib?toSerial(toDateBR(distrib)):'-';
+
+    // Montar linha: 54 colunas, maioria '-'
+    // A=CodPC, B=Processo, C=Terceiros, D=Reclamante, E=DataDistrib, F=DataEntrada(hoje),
+    // G=-, H=-, I=BU, J=RC, K..T=-, U=formula, V=docs, W=resp, X..AU=formulas/defaults
+    const ROW=newR+1; // 1-indexed para fórmulas Excel
+    const linha=new Array(54).fill('-');
+
+    linha[0]  = codPC;           // A - Código P&C
+    linha[1]  = proc;            // B - Processo
+    linha[2]  = terc;            // C - Terceiros
+    linha[3]  = r['Nome autor']||''; // D - Reclamante
+    linha[4]  = distribSerial!=='-'?{t:'n',v:distribSerial,z:'dd/mm/yyyy'}:'-'; // E - Data Distribuição
+    linha[5]  = {t:'n',v:hojeSerial,z:'dd/mm/yyyy'}; // F - Data Entrada
+    linha[6]  = '-';             // G - Enc.
+    linha[7]  = '-';             // H - Motivo enc.
+    linha[8]  = bu;              // I - BU
+    linha[9]  = rc;              // J - Root Cause
+    linha[10] = '-';             // K - Data Audiência (vazio)
+    linha[21] = docs;            // V - Docs solicitados
+    linha[22] = resp;            // W - Resp.
+    linha[37] = '-';             // AL - Valor (vazio)
+    linha[43] = '-';             // AR - Conf validação
+    linha[44] = '-';             // AS - Data LM
+    linha[45] = 'Pendente solicitação de documentos'; // AT - Status manual inicial
+
+    // Inserir fórmulas
+    Object.entries(FORMULAS_TPL).forEach(([col, formula])=>{
+      const c=parseInt(col)-1;
+      const f=formula.replace(/\{R\}/g,ROW);
+      linha[c]={t:'f',f};
+    });
+
+    XLSX.utils.sheet_add_aoa(ws2,[linha],{origin:{r:newR,c:0}});
+  });
+
+  // Atualizar range
+  const newRange=XLSX.utils.decode_range(ws2['!ref']||'A1');
+  newRange.e.r=lastRow+previasRows.length;
+  ws2['!ref']=XLSX.utils.encode_range(newRange);
+
+  const out=XLSX.write(wb2,{bookType:'xlsx',type:'array',cellStyles:true});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  a.download='Controle_Calculos_Mahle_'+todayBR().replace(/\//g,'-')+'.xlsx';
+  a.click();
+}
+
+</script>
+</body>
+</html>
